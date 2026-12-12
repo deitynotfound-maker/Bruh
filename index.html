@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ночной дозор: Дон Вика 🚬😴</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b1e36 0%, #0d0f1c 100%);
+      color: #fff; height: 100dvh; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    }
+    .stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 20% 30%, #ffffff88, transparent),
+        radial-gradient(2px 2px at 70% 15%, #ffffffaa, transparent),
+        radial-gradient(1.5px 1.5px at 40% 70%, #ffffff66, transparent),
+        radial-gradient(2px 2px at 85% 60%, #ffffff99, transparent);
+    }
+    .screen {
+      position: relative; z-index: 2; width: 100%; max-width: 440px; height: 100%;
+      padding: 20px 18px 28px; display: none; flex-direction: column;
+      align-items: center; justify-content: space-between; text-align: center;
+    }
+    .screen.active { display: flex; }
+    .badge {
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; color: #c7d2fe;
+    }
+    h1 {
+      font-size: 28px; line-height: 1.2; margin-top: 12px;
+      background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle { font-size: 15px; line-height: 1.5; color: #cbd5e1; margin-top: 10px; }
+    .boss-card {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px; padding: 22px 18px; width: 100%; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .boss-avatar { font-size: 68px; display: inline-block; animation: breathe 3s ease-in-out infinite; }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.07) translateY(-4px); }
+    }
+    .btn {
+      width: 100%; padding: 16px 20px; border: none; border-radius: 18px;
+      font-size: 17px; font-weight: 700; cursor: pointer; transition: transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); color: #fff; }
+    .btn-love { background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%); color: #fff; }
+    .hud { width: 100%; display: flex; justify-content: space-between; gap: 10px; }
+    .hud-box {
+      flex: 1; background: rgba(255, 255, 255, 0.08); border-radius: 14px;
+      padding: 10px 12px; font-size: 14px; font-weight: 600;
+    }
+    .hud-box span { display: block; font-size: 11px; color: #94a3b8; font-weight: 400; margin-bottom: 2px; }
+    .arena {
+      position: relative; width: 100%; flex: 1; margin: 14px 0; border-radius: 24px;
+      background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(255, 255, 255, 0.15); overflow: hidden;
+    }
+    .sleeping-don {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      text-align: center; pointer-events: none; z-index: 3;
+    }
+    .sleeping-don .face { font-size: 54px; animation: breathe 2.4s ease-in-out infinite; }
+    .sleeping-don .tag {
+      font-size: 12px; background: rgba(0, 0, 0, 0.45); padding: 3px 10px;
+      border-radius: 999px; color: #e2e8f0; margin-top: 4px;
+    }
+    .smoke-puff {
+      position: absolute; padding: 10px 14px; border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.92), rgba(203, 213, 225, 0.72));
+      color: #0f172a; font-weight: 800; font-size: 14px; cursor: pointer;
+      animation: floatDown linear forwards; z-index: 4;
+    }
+    @keyframes floatDown {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      15% { opacity: 1; transform: translateY(35px) scale(1); }
+      100% { transform: translateY(420px) scale(1.15); opacity: 0.9; }
+    }
+    .pop-text {
+      position: absolute; font-size: 14px; font-weight: 700; color: #fde047;
+      pointer-events: none; animation: popUp 0.7s ease-out forwards; z-index: 5;
+    }
+    @keyframes popUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-35px) scale(1.1); opacity: 0; }
+    }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(9, 11, 22, 0.88); backdrop-filter: blur(6px);
+      z-index: 20; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-card {
+      background: #1e223d; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 24px;
+      padding: 24px 20px; max-width: 380px; width: 100%; text-align: center;
+    }
+    .quote-box {
+      background: rgba(0, 0, 0, 0.3); border-left: 3px solid #f43f5e; padding: 12px 14px;
+      border-radius: 10px; margin: 14px 0; font-style: italic; font-size: 15px; color: #fecdd3; text-align: left;
+    }
+    .reply-box {
+      background: rgba(99, 102, 241, 0.18); border-left: 3px solid #818cf8; padding: 12px 14px;
+      border-radius: 10px; margin-bottom: 18px; font-size: 15px; color: #e0e7ff; text-align: left;
+    }
+    .burger-rain { font-size: 38px; margin: 12px 0; letter-spacing: 6px; }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <section id="startScreen" class="screen active">
+    <div class="badge">Секретный отчёт от 04:20 утра 🕵️‍♂️</div>
+    <div class="boss-card">
+      <div class="boss-avatar">😴🚬</div>
+      <h1>Ночной дозор:<br>Дон Вика</h1>
+      <p class="subtitle">
+        Пока ты мирно спала на звонке, был зафиксирован выход в образ крёстного отца мафии с мощными сигарными выдохами <b>«пхххффф»</b>.
+      </p>
+      <p class="subtitle" style="margin-top: 12px; color: #a5b4fc;">
+        <b>Задача:</b> лопни <b>15 облачков</b> сигарного дыма, пока босс мафии спит. И осторожнее с кнопкой разминки плеч!
+      </p>
+    </div>
+    <button id="startBtn" class="btn btn-primary">Начать ночную смену 🚀</button>
+  </section>
+
+  <section id="gameScreen" class="screen">
+    <div class="hud">
+      <div class="hud-box"><span>Поймано выдохов</span><b id="scoreText">0 / 15</b></div>
+      <div class="hud-box"><span>Режим сна</span><b id="statusText">Дон пыхтит 🚬</b></div>
+    </div>
+    <div id="arena" class="arena">
+      <div class="sleeping-don">
+        <div class="face">😴💨</div>
+        <div class="tag">Дон Вика: «пхххффф...»</div>
+      </div>
+    </div>
+    <button id="easterBtn" class="btn btn-danger">Размять плечи («х-х-ха!») 💆‍♂️</button>
+  </section>
+
+  <section id="winScreen" class="screen">
+    <div class="badge">Смена закрыта на 10/10 ❤️</div>
+    <div class="boss-card">
+      <div class="burger-rain">🍔🍟☕️❤️</div>
+      <h1>Доброе утро,<br>мой босс мафии!</h1>
+      <p class="subtitle">
+        Все 15 ночных сигарных выдохов успешно пойманы, остеохондроз побеждён, а ты официально самая милая соня на свете.
+      </p>
+      <p class="subtitle" style="margin-top: 12px; color: #fde047;">
+        С тебя сегодня обнимашки, смех над тупыми видосами и вкусный перекус 🥰
+      </p>
+    </div>
+    <button id="hugBtn" class="btn btn-love">Отправить обнимашку 🤗</button>
+  </section>
+
+  <div id="easterModal" class="modal-overlay">
+    <div class="modal-card">
+      <div style="font-size: 46px;">👀🚨</div>
+      <h2 style="margin-top: 8px; font-size: 21px;">Сработал детектор во сне!</h2>
+      <div class="quote-box">
+        <b>Вика (в 04:08, не просыпаясь):</b><br>
+        «Ты чё ебанутый стонать ночью?»
+      </div>
+      <div class="reply-box">
+        <b>Официальное алиби Артёма:</b><br>
+        «Детка, я вообще-то плечи от остеохондроза лечил... но я тебя возбудить просто пытался 🥰🥴»
+      </div>
+      <button id="closeModalBtn" class="btn btn-primary">Понять и простить 😂</button>
+    </div>
+  </div>
+<script>
+    let score = 0;
+    const targetScore = 15;
+    let spawnInterval = null;
+    let audioCtx = null;
+    let isPaused = false;
+
+    function playPuffSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = audioCtx.sampleRate * 0.22;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.08));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 650;
+        noise.connect(filter);
+        filter.connect(audioCtx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    function switchScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function updateHud() {
+      document.getElementById("scoreText").textContent = score + " / " + targetScore;
+      const status = document.getElementById("statusText");
+      if (score >= 10) status.textContent = "Чикаго 30-х 🎩";
+      else if (score >= 5) status.textContent = "Кубинская сигара 🚬";
+      else status.textContent = "Дон пыхтит 😴";
+    }
+
+    function showPopText(x, y, text) {
+      const arena = document.getElementById("arena");
+      const el = document.createElement("div");
+      el.className = "pop-text";
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.textContent = text;
+      arena.appendChild(el);
+      setTimeout(() => el.remove(), 700);
+    }
+
+    function spawnSmoke() {
+      const arena = document.getElementById("arena");
+      const puff = document.createElement("div");
+      puff.className = "smoke-puff";
+      const labels = ["пхххффф 💨", "пуф 🚬", "хр-пфф 😴", "дымок ☁️"];
+      puff.textContent = labels[Math.floor(Math.random() * labels.length)];
+      const maxLeft = arena.clientWidth - 115;
+      const randomLeft = Math.max(12, Math.floor(Math.random() * maxLeft));
+      puff.style.left = randomLeft + "px";
+      puff.style.top = "75px";
+      puff.style.animationDuration = (3.2 + Math.random() * 1.4) + "s";
+
+      puff.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        playPuffSound();
+        score++;
+        updateHud();
+        showPopText(randomLeft + 20, puff.offsetTop, "+1 пхххффф!");
+        puff.remove();
+        if (score >= targetScore) {
+          clearInterval(spawnInterval);
+          setTimeout(() => switchScreen("winScreen"), 350);
+        }
+      });
+
+      puff.addEventListener("animationend", () => puff.remove());
+      arena.appendChild(puff);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      score = 0; isPaused = false; updateHud(); switchScreen("gameScreen"); playPuffSound();
+      spawnInterval = setInterval(() => { if (!isPaused) spawnSmoke(); }, 950);
+    });
+
+    document.getElementById("easterBtn").addEventListener("click", () => {
+      isPaused = true; document.getElementById("easterModal").classList.add("active");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      isPaused = false; document.getElementById("easterModal").classList.remove("active");
+    });
+
+    document.getElementById("hugBtn").addEventListener("click", (e) => {
+      e.target.textContent = "Обнимашка доставлена! Люблю тебя ❤️🥰";
+      e.target.style.background = "linear-gradient(135deg, #10b981 0%, #059669 100%)";
+    });
+  </script>
+</body>
+</html>
